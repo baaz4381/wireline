@@ -66,7 +66,8 @@
   @media(max-width:640px){nav.links{display:none;}}
 
   /* ---------- HERO ---------- */
-  .hero{padding:64px 0 40px;}
+  .hero{padding:40px 0 8px;}
+  section[id]{scroll-margin-top:76px;}
   .eyebrow{
     font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
     color:var(--amber);display:flex;align-items:center;gap:10px;margin-bottom:18px;
@@ -84,7 +85,7 @@
     color:var(--text-dim);
     font-size:17px;
     max-width:54ch;
-    margin:0 0 40px;
+    margin:0 0 24px;
   }
 
   /* ---------- SIGNAL / LINK PANEL (signature element) ---------- */
@@ -167,7 +168,7 @@
   }
   .status-pill{
     font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-align:center;
-    color:var(--text-faint);white-space:nowrap;
+    color:var(--text-faint);white-space:normal;overflow-wrap:anywhere;
   }
   .link-panel.state-connecting .status-pill{color:var(--amber);}
   .link-panel.state-connected .status-pill{color:var(--green);}
@@ -197,7 +198,11 @@
   .step p{margin:0;color:var(--text-dim);font-size:14px;}
 
   /* ---------- TRANSFER ---------- */
-  .transfer{padding:70px 0 20px;}
+  .transfer{padding:22px 0 20px;}
+  .connection-hint{font-size:12px;color:var(--text-dim);margin:0;min-height:18px;}
+  .dropzone[aria-disabled="true"]{opacity:.6;cursor:not-allowed;}
+  #transferStatus{margin-bottom:18px;}
+  @media(max-width:640px){.hero{padding-top:24px;}.node{padding:18px;}.signal-wire{padding:10px;min-height:0;}.wire-track{height:20px;}.qr-row{margin-top:14px;}.panel{padding:18px;}.wrap{padding:0 16px;}.hero p.sub{font-size:15px;}.btn{min-height:40px;}}
   .panel-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start;}
   @media(max-width:900px){.panel-grid{grid-template-columns:1fr;}}
   .panel{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:24px;}
@@ -284,8 +289,9 @@
       Wireline
     </div>
     <nav class="links">
-      <a href="#how">How it works</a>
+      <a href="#connect">Connect</a>
       <a href="#transfer">Transfer</a>
+      <a href="#how">How to connect</a>
       <a href="#features">Features</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -294,7 +300,7 @@
 
 <main class="wrap">
 
-  <section class="hero">
+  <section class="hero" id="connect">
     <div class="eyebrow">Device-to-device &middot; nothing stored on a server</div>
     <h1>Send files straight to another screen.</h1>
     <p class="sub">Wireline opens a direct, encrypted connection between two browsers. No upload or account — files are sent directly between the two browsers when a direct connection is available.</p>
@@ -305,12 +311,13 @@
         <div class="node-id pending" id="myId">connecting…</div>
         <div class="node-row">
           <button class="btn" id="copyIdBtn">Copy ID</button>
+          <button class="btn" id="soundToggleBtn" title="Play a sound on connect" aria-pressed="true">🔔 Sound on</button>
         </div>
       </div>
 
       <div class="signal-wire">
         <div class="wire-track"></div>
-        <div class="status-pill" id="statusPill">Establishing signal</div>
+        <div class="status-pill" id="statusPill" role="status" aria-live="polite">Establishing signal</div>
       </div>
 
       <div class="node">
@@ -321,13 +328,42 @@
         <div class="node-row">
           <button class="btn primary" id="connectBtn">Connect</button>
           <button class="btn" id="disconnectBtn" style="display:none;">Disconnect</button>
+          <button class="btn" id="resetSignalBtn" title="Restart the connection service without refreshing">Reset signal</button>
         </div>
+        <p class="connection-hint" id="connectionHint">Enter the other device’s ID.</p>
       </div>
     </div>
 
     <div class="qr-row">
       <div id="qrbox"></div>
       <div>Scan this on your other device to open Wireline with the ID filled in, or copy the ID above and paste it there.<br>Both devices need this page open.</div>
+    </div>
+  </section>
+
+  <section class="transfer" id="transfer">
+    <h2>File &amp; text sharing</h2>
+    <p class="section-sub" id="transferStatus" role="status">Connect to a device to start sharing.</p>
+    <div class="panel-grid">
+      <div class="panel">
+        <h3>File transfer</h3>
+        <p class="panel-sub">Any file, subject to browser, device, and network limits.</p>
+        <div class="dropzone" id="dropzone">
+          <strong>Tap to choose a file</strong> or drag and drop it here
+        </div>
+        <input type="file" id="fileInput" multiple style="display:none;">
+        <div id="history"></div>
+        <p class="empty-note" id="emptyNote">No transfers yet.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Text share</h3>
+        <p class="panel-sub">Sends as you type, no copy-paste over email.</p>
+        <textarea id="textInput" placeholder="Type here — it appears on the other device instantly."></textarea>
+        <div class="text-received">
+          <div class="node-label">Received</div>
+          <div class="text-received-box" id="textReceived">Nothing yet.</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -353,36 +389,6 @@
     </div>
   </section>
 
-  <section class="transfer" id="transfer">
-    <h2>Transfer</h2>
-    <p class="section-sub">Available once your devices are connected.</p>
-    <div class="panel-grid">
-      <div class="panel">
-        <h3>File transfer</h3>
-        <p class="panel-sub">Any file, subject to browser, device, and network limits.</p>
-        <div class="dropzone" id="dropzone">
-          <strong>Tap to choose a file</strong> or drag and drop it here
-        </div>
-        <input type="file" id="fileInput" multiple style="display:none;">
-        <div id="history"></div>
-        <p class="empty-note" id="emptyNote">No transfers yet.</p>
-      </div>
-
-      <div class="panel">
-        <h3>Text share</h3>
-        <p class="panel-sub">Sends as you type, no copy-paste over email.</p>
-        <textarea id="textInput" placeholder="Type here — it appears on the other device instantly."></textarea>
-        <div class="text-received">
-          <div class="node-row" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <div class="node-label" style="margin-bottom:0;">Received</div>
-            <button class="btn" id="copyTextBtn" style="padding:5px 12px;font-size:12px;">Copy</button>
-          </div>
-          <div class="text-received-box" id="textReceived">Nothing yet.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="features" id="features">
     <h2>Why direct</h2>
     <p class="section-sub">Routing a file through a server means it sits somewhere before it reaches your recipient. Wireline skips that step.</p>
@@ -390,7 +396,7 @@
       <div class="feature">
         <svg class="ficon" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="14" r="1" fill="currentColor"/></svg>
         <h3>End-to-end by construction</h3>
-        <p>WebRTC opens an encrypted channel straight between the two browsers. Only the initial handshake passes through a coordination server — never your files.</p>
+        <p>WebRTC opens an encrypted channel straight between the two browsers. A coordination server helps establish the connection. If a direct route is unavailable, an encrypted relay may carry the data.</p>
       </div>
       <div class="feature">
         <svg class="ficon" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 10l7-7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -410,7 +416,7 @@
     <div class="faq-list" id="faqList">
       <div class="faq-item">
         <button class="faq-q"><span>Is this actually private?</span><span class="plus">+</span></button>
-        <div class="faq-a"><p>Yes. WebRTC establishes a direct, encrypted channel between your browser and your partner's. A public coordination server only helps the two browsers find each other — the file itself never passes through it.</p></div>
+        <div class="faq-a"><p>Yes. WebRTC establishes a direct, encrypted channel between your browser and your partner's. A public coordination server only helps the two browsers find each other — an encrypted relay may carry file data when a direct route is unavailable.</p></div>
       </div>
       <div class="faq-item">
         <button class="faq-q"><span>Is there a real file size limit?</span><span class="plus">+</span></button>
@@ -418,7 +424,7 @@
       </div>
       <div class="faq-item">
         <button class="faq-q"><span>What happens if the connection drops?</span><span class="plus">+</span></button>
-        <div class="faq-a"><p>The transfer stops where it was. Reconnect using the same ID and send the file again — there's currently no partial resume.</p></div>
+        <div class="faq-a"><p>The transfer stops where it was. Tap Reconnect to use the previous ID without refreshing. Send interrupted files again — there's currently no partial resume.</p></div>
       </div>
       <div class="faq-item">
         <button class="faq-q"><span>Does the other person need an account?</span><span class="plus">+</span></button>
@@ -432,7 +438,7 @@
 <footer>
   <div class="wrap footer-inner">
     <div class="footer-brand">Wireline — direct device-to-device sharing.</div>
-    <div class="footer-note">No files pass through or stay on any server.</div>
+    <div class="footer-note">No file uploads or server-side file storage; encrypted relay may be used.</div>
   </div>
 </footer>
 
@@ -460,9 +466,13 @@
   var myIdEl = document.getElementById('myId');
   var statusPill = document.getElementById('statusPill');
   var copyIdBtn = document.getElementById('copyIdBtn');
+  var soundToggleBtn = document.getElementById('soundToggleBtn');
   var partnerInput = document.getElementById('partnerInput');
   var connectBtn = document.getElementById('connectBtn');
   var disconnectBtn = document.getElementById('disconnectBtn');
+  var resetSignalBtn = document.getElementById('resetSignalBtn');
+  var connectionHint = document.getElementById('connectionHint');
+  var transferStatus = document.getElementById('transferStatus');
   var qrbox = document.getElementById('qrbox');
   var dropzone = document.getElementById('dropzone');
   var fileInput = document.getElementById('fileInput');
@@ -470,14 +480,73 @@
   var emptyNote = document.getElementById('emptyNote');
   var textInput = document.getElementById('textInput');
   var textReceived = document.getElementById('textReceived');
-  var copyTextBtn = document.getElementById('copyTextBtn');
-  var receivedText = '';
 
   var peer = null;
   var conn = null;
   var myId = null;
   var receiving = {}; // id -> transfer state
   var textDebounce = null;
+
+  // ---------- Connect sound ----------
+  // Generated with the Web Audio API so no external audio file is needed.
+  // AudioContext must be created/resumed from a user gesture on most
+  // browsers (notably iOS Safari), so we lazily create it on the first
+  // click anywhere in the panel rather than at page load.
+  var soundEnabled = true;
+  try{
+    var storedSound = localStorage.getItem('wireline-sound');
+    if(storedSound !== null) soundEnabled = storedSound === '1';
+  }catch(e){}
+
+  var audioCtx = null;
+  function ensureAudioCtx(){
+    if(audioCtx) return audioCtx;
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ audioCtx = null; }
+    return audioCtx;
+  }
+  function primeAudioCtx(){
+    var ctx = ensureAudioCtx();
+    if(ctx && ctx.state === 'suspended'){ ctx.resume().catch(function(){}); }
+  }
+  // Any click in the link panel counts as the user gesture needed to
+  // unlock audio, so the chime is ready by the time a connection lands.
+  linkPanel.addEventListener('click', primeAudioCtx, { once: true });
+
+  function playTone(ctx, freq, start, dur){
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.22, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.03);
+  }
+  function playConnectSound(){
+    if(!soundEnabled) return;
+    var ctx = ensureAudioCtx();
+    if(!ctx) return;
+    if(ctx.state === 'suspended'){ ctx.resume().catch(function(){}); }
+    var now = ctx.currentTime;
+    playTone(ctx, 587.33, now, 0.09);        // D5
+    playTone(ctx, 880.00, now + 0.09, 0.18);  // A5
+  }
+
+  function updateSoundToggleUI(){
+    soundToggleBtn.textContent = soundEnabled ? '🔔 Sound on' : '🔕 Sound off';
+    soundToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
+  }
+  updateSoundToggleUI();
+  soundToggleBtn.addEventListener('click', function(){
+    soundEnabled = !soundEnabled;
+    try{ localStorage.setItem('wireline-sound', soundEnabled ? '1' : '0'); }catch(e){}
+    updateSoundToggleUI();
+    if(soundEnabled) playConnectSound(); // quick confirmation chime
+  });
 
   function createReceiverState(msg){
     var state = {
@@ -498,33 +567,31 @@
     return state;
   }
 
+  var uiState = 'starting';
+  var lastPartnerId = '';
+  function updateConnectLabel(){
+    connectBtn.textContent = lastPartnerId && partnerInput.value.trim().toUpperCase() === lastPartnerId ? 'Reconnect' : 'Connect';
+  }
   function setState(state, detail){
-    linkPanel.classList.remove('state-connecting','state-connected');
-    if(state === 'connecting'){
-      linkPanel.classList.add('state-connecting');
-      statusPill.textContent = detail || 'Connecting…';
-      connectBtn.disabled = true;
-    } else if(state === 'connected'){
-      linkPanel.classList.add('state-connected');
-      statusPill.textContent = 'Connected to ' + (detail || 'partner');
-      connectBtn.style.display = 'none';
-      disconnectBtn.style.display = 'inline-block';
-      partnerInput.disabled = true;
-    } else if(state === 'ready'){
-      statusPill.textContent = 'Ready — waiting for a partner';
-      connectBtn.disabled = false;
-      connectBtn.style.display = 'inline-block';
-      disconnectBtn.style.display = 'none';
-      partnerInput.disabled = false;
-    } else if(state === 'error'){
-      statusPill.textContent = detail || 'Connection failed';
-      connectBtn.disabled = false;
-      disconnectBtn.style.display = 'none';
-      connectBtn.style.display = 'inline-block';
-      partnerInput.disabled = false;
-    } else {
-      statusPill.textContent = 'Establishing signal';
-    }
+    uiState = state;
+    var busy = state === 'connecting';
+    var linked = state === 'connected';
+    linkPanel.classList.toggle('state-connecting', busy);
+    linkPanel.classList.toggle('state-connected', linked);
+    statusPill.textContent = detail || (linked ? 'Connected' : busy ? 'Connecting…' : state === 'ready' ? 'Ready — waiting for a partner' : state === 'error' ? 'Connection failed' : 'Establishing signal…');
+    connectBtn.disabled = busy;
+    connectBtn.style.display = linked ? 'none' : 'inline-block';
+    disconnectBtn.style.display = busy || linked ? 'inline-block' : 'none';
+    disconnectBtn.textContent = busy ? 'Cancel' : 'Disconnect';
+    partnerInput.disabled = busy || linked;
+    resetSignalBtn.style.display = busy || linked ? 'none' : 'inline-block';
+    copyIdBtn.disabled = !myId;
+    updateConnectLabel();
+    connectionHint.textContent = linked ? 'Disconnect to switch devices or reconnect later.' : busy ? 'Keep both devices on this page. You can cancel anytime.' : lastPartnerId ? 'Last device: ' + lastPartnerId + ' · Reconnect or enter a new ID.' : 'Enter the other device’s ID. No refresh needed.';
+    transferStatus.textContent = linked ? 'Connected — ready to send and receive.' : 'Connect to a device to start sharing.';
+    dropzone.setAttribute('aria-disabled', String(!linked));
+    fileInput.disabled = !linked;
+    textInput.disabled = !linked;
   }
 
   function formatBytes(n){
@@ -548,6 +615,7 @@
   var RTC_CONFIG = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
       { urls: 'stun:global.stun.twilio.com:3478' },
       {
         urls: 'turn:openrelay.metered.ca:80',
@@ -568,101 +636,161 @@
         urls: 'turn:openrelay.metered.ca:443?transport=tcp',
         username: 'openrelayproject',
         credential: 'openrelayproject'
+      },
+      {
+        // TURN-over-TLS on 443: some networks (hotel/office wifi, some
+        // carriers) allow only outbound HTTPS-looking traffic and block
+        // plain TURN, even on port 443. This variant rides on TLS so it
+        // gets through those networks too — it's the main reason a
+        // connection can succeed on one network and silently fail on another.
+        urls: 'turns:openrelay.metered.ca:443?transport=tcp',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
       }
     ]
   };
 
-  // Relay negotiation (allocating a TURN session, then pairing candidates)
-  // takes noticeably longer than a direct path, especially on the first
-  // attempt of a session. Give it real time before calling it failed, and
-  // retry automatically rather than surfacing one failure as final.
-  var CONNECT_TIMEOUT_MS = 12000;
-  var MAX_CONNECT_ATTEMPTS = 4;
+  // Keep the same local ID and previous partner during a page session.
+  var CONNECT_TIMEOUT_MS = 15000;
+  var MAX_CONNECT_ATTEMPTS = 3;
   var connectTimer = null;
+  var signalTimer = null;
+  var retryTimer = null;
   var connectAttempt = 0;
   var activeConnectId = null;
+  var requestedId = null;
   var idCollisionAttempts = 0;
-  var pendingConnectId = null; // set when we need to reconnect to the broker before connecting
+  var signalReady = false;
+  var signalRecovering = false;
 
-  // Short, easy-to-type IDs: 6 characters, uppercase letters and digits only.
   function makeShortId(){
-    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I to avoid mixups
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     var s = '';
-    for(var i = 0; i < 6; i++){
-      s += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
+    for(var i = 0; i < 6; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
     return s;
   }
-
-  function createPeer(){
-    var id = makeShortId();
-    try{
-      peer = new Peer(id, { config: RTC_CONFIG });
-    }catch(e){
-      statusPill.textContent = 'Could not start — try reloading';
-      return;
-    }
-    attachPeerHandlers();
+  function clearConnectTimers(){
+    clearTimeout(connectTimer); clearTimeout(retryTimer);
+    connectTimer = retryTimer = null;
   }
-
-  function attachPeerHandlers(){
-    peer.on('open', function(id){
-      myId = id;
-      myIdEl.textContent = id;
-      myIdEl.classList.remove('pending');
-      idCollisionAttempts = 0;
-      setState('ready');
-      renderQR(id);
-
-      if(pendingConnectId){
-        var pid = pendingConnectId;
-        pendingConnectId = null;
-        startConnect(pid);
-      }
+  function clearSignalTimer(){ clearTimeout(signalTimer); signalTimer = null; }
+  function cleanupTransfers(){
+    clearTimeout(textDebounce);
+    Object.keys(receiving).forEach(function(id){ markError(id); });
+    receiving = {};
+    historyEl.querySelectorAll('.xfer-item:not(.done):not(.error)').forEach(function(item){ markError(item.id.slice(5)); });
+  }
+  function closeCurrent(){
+    var old = conn;
+    conn = null; // Ignore late close/error/data events from the previous connection.
+    if(old){ cleanupTransfers(); try{ old.close(); }catch(e){} }
+  }
+  function stopAttempt(){
+    clearConnectTimers(); activeConnectId = null; connectAttempt = 0;
+    closeCurrent();
+  }
+  function signalFailed(message){
+    clearSignalTimer(); signalRecovering = false; signalReady = false;
+    if(conn && conn.open) return;
+    stopAttempt(); setState('error', message + ' — retry or Reset signal');
+  }
+  function armSignalTimeout(p){
+    clearSignalTimer();
+    signalTimer = setTimeout(function(){
+      if(peer === p && !signalReady) signalFailed('Signal timed out');
+    }, 12000);
+  }
+  function createPeer(id){
+    clearSignalTimer();
+    signalReady = false; signalRecovering = true;
+    var old = peer; peer = null;
+    if(old){ try{ old.destroy(); }catch(e){} }
+    requestedId = id || makeShortId();
+    myIdEl.classList.add('pending');
+    if(!myId || requestedId !== myId){ myId = null; myIdEl.textContent = 'connecting…'; qrbox.innerHTML = ''; }
+    if(activeConnectId) setState('connecting', 'Restoring signal…');
+    else setState('starting', 'Establishing signal…');
+    try{ peer = new Peer(requestedId, { config: RTC_CONFIG }); }
+    catch(e){ signalFailed('Could not start signal'); return; }
+    attachPeerHandlers(peer);
+    armSignalTimeout(peer);
+  }
+  function ensureSignal(){
+    if(signalReady && peer && !peer.destroyed && !peer.disconnected) return true;
+    if(signalRecovering) return false;
+    if(!peer || peer.destroyed){ createPeer(myId || requestedId); return false; }
+    signalRecovering = true;
+    armSignalTimeout(peer);
+    try{
+      if(peer.disconnected) peer.reconnect();
+      else { createPeer(myId || requestedId); }
+    }catch(e){ createPeer(myId || requestedId); }
+    return false;
+  }
+  function attachPeerHandlers(p){
+    p.on('open', function(id){
+      if(peer !== p) return;
+      clearSignalTimer(); signalReady = true; signalRecovering = false;
+      myId = id; requestedId = id; idCollisionAttempts = 0;
+      myIdEl.textContent = id; myIdEl.classList.remove('pending');
+      try{ renderQR(id); }catch(e){ qrbox.textContent = 'Use ID'; }
+      if(conn && conn.open) setState('connected', 'Connected to ' + conn.peer);
+      else if(activeConnectId && !conn && !retryTimer) attemptConnect(activeConnectId);
+      else if(!conn && !activeConnectId) setState('ready');
     });
-
-    peer.on('connection', function(c){
+    p.on('connection', function(c){
+      if(peer !== p){ c.close(); return; }
       if(conn && conn.open){ c.close(); return; }
-      // Glare: we were mid-way through our own outgoing attempt when a
-      // matching incoming one arrived. Drop our half-open attempt and take
-      // the incoming one — it's further along and more likely to succeed.
-      if(conn && !conn.open){
-        try{ conn.close(); }catch(e){}
-      }
-      clearTimeout(connectTimer);
+      if(activeConnectId && activeConnectId !== c.peer){ c.close(); return; }
+      // When both devices connect at once, keep the outgoing link on the
+      // lower ID and the matching incoming link on the higher ID.
+      if(conn && conn.peer === c.peer && activeConnectId && myId < c.peer){ c.close(); return; }
+      clearConnectTimers(); closeCurrent();
+      activeConnectId = c.peer;
+      lastPartnerId = c.peer; partnerInput.value = c.peer;
       conn = c;
+      setState('connecting', 'Accepting connection…');
       bindConnection(c);
+      watchConnection(c);
     });
-
-    peer.on('error', function(err){
-      clearTimeout(connectTimer);
-      if(err && err.type === 'unavailable-id' && idCollisionAttempts < 5){
+    p.on('error', function(err){
+      if(peer !== p) return;
+      var type = err && err.type;
+      if(type === 'unavailable-id' && idCollisionAttempts < 3){
         idCollisionAttempts++;
-        try{ peer.destroy(); }catch(e){}
-        createPeer();
+        // The old ID may still be releasing at the broker. Try it once more.
+        var nextId = idCollisionAttempts === 1 ? requestedId : makeShortId();
+        clearSignalTimer();
+        signalTimer = setTimeout(function(){ if(peer === p) createPeer(nextId); }, 600);
         return;
       }
-      var msg = 'Connection failed';
-      if(err && err.type === 'peer-unavailable') msg = 'That ID is not online';
-      else if(err && err.type === 'network') msg = 'Network error — check your connection';
-      setState('error', msg);
-    });
-
-    peer.on('disconnected', function(){
-      // The socket to the signalling broker dropped (not the P2P link
-      // itself). Reconnect it in the background; 'open' fires again once
-      // it's back, at which point any pending connect attempt resumes.
-      myIdEl.classList.add('pending');
-      statusPill.textContent = 'Signal lost — reconnecting…';
-      try{
-        peer.reconnect();
-      }catch(e){
-        setState('error', 'Signal lost — reload to reconnect');
+      if(type === 'peer-unavailable'){
+        if(activeConnectId && !(conn && conn.open)) failConnection('That ID is not online');
+        return;
       }
+      if(conn && conn.open) return; // Broker trouble need not interrupt an open data channel.
+      if(type === 'network' || type === 'disconnected' || type === 'socket-error' || type === 'socket-closed' || type === 'server-error'){
+        signalFailed('Signal unavailable');
+      } else if(activeConnectId && signalReady){ retryConnection('Connection error'); }
+      else signalFailed('Could not establish signal');
+    });
+    p.on('disconnected', function(){
+      if(peer !== p) return;
+      signalReady = false; signalRecovering = false;
+      myIdEl.classList.add('pending');
+      if(!(conn && conn.open)){
+        clearConnectTimers(); closeCurrent();
+        setState(activeConnectId ? 'connecting' : 'starting', 'Signal lost — reconnecting…');
+      }
+      ensureSignal();
+    });
+    p.on('close', function(){
+      if(peer !== p) return;
+      signalReady = false; signalRecovering = false;
+      clearSignalTimer(); stopAttempt();
+      setState('error', 'Signal closed — reconnect or Reset signal');
     });
   }
-
-  createPeer();
 
   function renderQR(id){
     qrbox.innerHTML = '';
@@ -719,7 +847,7 @@
     try{
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }catch(e){}
-    setState('ready');
+    updateConnectLabel();
   }
 
   handleJoinHash();
@@ -730,139 +858,102 @@
   partnerInput.addEventListener('input', function(){
     var clean = partnerInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     if(clean !== partnerInput.value) partnerInput.value = clean;
+    updateConnectLabel();
   });
 
-  function startConnect(pid){
-    if(!peer) return;
-    activeConnectId = pid;
-    connectAttempt = 0;
-    if(peer.disconnected){
-      // Broker socket isn't up — queue this connect for when it reopens.
-      pendingConnectId = pid;
-      setState('connecting', 'Reconnecting to signal…');
-      try{ peer.reconnect(); }catch(e){}
-      return;
-    }
-    attemptConnect(pid);
+  function failConnection(message){
+    stopAttempt();
+    setState('error', message + ' — tap Reconnect');
   }
-
-  function attemptConnect(pid){
-    if(!peer || activeConnectId !== pid) return;
-    connectAttempt++;
-
-    if(conn && conn.open){
-      try{ conn.close(); }catch(e){}
-    }
-
-    var label = connectAttempt > 1
-      ? 'Connecting… (attempt ' + connectAttempt + ' of ' + MAX_CONNECT_ATTEMPTS + ')'
-      : 'Connecting…';
-    setState('connecting', label);
-
-    var thisConn = peer.connect(pid, { reliable: true });
-    conn = thisConn;
-    bindConnection(thisConn);
-
+  function startConnect(pid){
+    stopAttempt();
+    lastPartnerId = pid; partnerInput.value = pid;
+    activeConnectId = pid;
+    setState('connecting', 'Connecting…');
+    if(ensureSignal()) attemptConnect(pid);
+  }
+  function retryConnection(message){
+    var pid = activeConnectId;
+    clearConnectTimers(); closeCurrent();
+    if(!pid || connectAttempt >= MAX_CONNECT_ATTEMPTS){ failConnection(message); return; }
+    setState('connecting', 'Retrying connection…');
+    retryTimer = setTimeout(function(){
+      retryTimer = null;
+      if(activeConnectId === pid && !conn && ensureSignal()) attemptConnect(pid);
+    }, 450);
+  }
+  function watchConnection(c){
     clearTimeout(connectTimer);
     connectTimer = setTimeout(function(){
-      if(activeConnectId !== pid) return;
-      if(conn === thisConn && !thisConn.open){
-        try{ thisConn.close(); }catch(e){}
-        if(conn === thisConn) conn = null;
-
-        if(connectAttempt < MAX_CONNECT_ATTEMPTS){
-          // A relay path can legitimately take a few seconds longer than a
-          // direct one to finish negotiating — retry with a fresh attempt
-          // rather than giving up on the first slow try.
-          setState('connecting', 'Still trying — relaying through a backup route…');
-          attemptConnect(pid);
-        } else {
-          activeConnectId = null;
-          setState('error', 'Could not connect after several tries — check the ID, or try a different network');
-        }
-      }
+      if(conn === c && !c.open) retryConnection('Connection timed out');
     }, CONNECT_TIMEOUT_MS);
   }
-
-  connectBtn.addEventListener('click', function(){
+  function attemptConnect(pid){
+    if(activeConnectId !== pid || !signalReady || !peer || peer.destroyed || peer.disconnected) return;
+    clearConnectTimers(); closeCurrent();
+    connectAttempt++;
+    setState('connecting', 'Connecting… (attempt ' + connectAttempt + '/' + MAX_CONNECT_ATTEMPTS + ')');
+    // Keep the original STUN/TURN setup; PeerJS uses the peer-level ICE config.
+    try{
+      conn = peer.connect(pid, { reliable: true });
+      if(!conn) throw new Error('No connection');
+      bindConnection(conn);
+      watchConnection(conn);
+    }catch(e){ retryConnection('Connection failed'); }
+  }
+  function connectFromInput(){
     var pid = partnerInput.value.trim().toUpperCase();
-    if(!pid || pid.length !== 6 || !peer) return;
-    if(myId && pid === myId){
-      setState('error', 'You cannot connect to yourself');
-      return;
-    }
+    if(!/^[A-Z0-9]{6}$/.test(pid)){ setState('error', 'Enter a valid 6-character ID'); partnerInput.focus(); return; }
+    if(pid === myId){ setState('error', 'You cannot connect to yourself'); return; }
     startConnect(pid);
-  });
-
+  }
+  connectBtn.addEventListener('click', connectFromInput);
+  partnerInput.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !partnerInput.disabled) connectFromInput(); });
   disconnectBtn.addEventListener('click', function(){
-    clearTimeout(connectTimer);
-    activeConnectId = null;
-    if(conn){
-      try{ conn.close(); }catch(e){}
-    }
-    conn = null;
-    setState('ready');
+    stopAttempt();
+    setState('ready', lastPartnerId ? 'Disconnected — ready to reconnect' : 'Ready — waiting for a partner');
   });
-
-  // Mobile browsers pause JavaScript timers (and can stall WebRTC
-  // negotiation entirely) the moment a tab goes to the background — which
-  // happens constantly on phones: switching apps to read the ID, taking a
-  // screenshot, the screen locking. That silently breaks an in-progress
-  // connection attempt with no error shown. Detect the tab coming back to
-  // the foreground and, if we were mid-connect and never finished, restart
-  // the attempt fresh instead of leaving it stuck.
-  document.addEventListener('visibilitychange', function(){
-    if(document.hidden){
-      if(activeConnectId && linkPanel.classList.contains('state-connecting')){
-        clearTimeout(connectTimer);
-        statusPill.textContent = 'Paused — keep this tab open to finish connecting';
-      }
-      return;
-    }
-    if(peer && peer.disconnected){
-      try{ peer.reconnect(); }catch(e){}
-    }
-    if(activeConnectId && (!conn || !conn.open)){
+  resetSignalBtn.addEventListener('click', function(){
+    stopAttempt(); idCollisionAttempts = 0;
+    createPeer(myId || requestedId);
+  });
+  function recoverWhenVisible(){
+    if(document.hidden) return;
+    if(conn && conn.open) { if(!signalReady) ensureSignal(); return; }
+    if(activeConnectId){
       var pid = activeConnectId;
-      try{ if(conn) conn.close(); }catch(e){}
-      conn = null;
-      connectAttempt = 0;
-      attemptConnect(pid);
-    }
+      clearConnectTimers(); closeCurrent(); connectAttempt = 0;
+      if(ensureSignal()) attemptConnect(pid);
+    } else if(!signalReady){ ensureSignal(); }
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ if(activeConnectId) clearConnectTimers(); return; }
+    recoverWhenVisible();
   });
-
+  window.addEventListener('online', recoverWhenVisible);
   function bindConnection(c){
     c.on('open', function(){
       if(conn !== c) return;
-      clearTimeout(connectTimer);
-      activeConnectId = null;
-      setState('connected', c.peer);
+      clearConnectTimers(); activeConnectId = null; connectAttempt = 0;
+      lastPartnerId = c.peer; partnerInput.value = c.peer;
+      setState('connected', 'Connected to ' + c.peer);
+      playConnectSound();
     });
-    c.on('data', handleData);
-    c.on('close', function(){
+    c.on('data', function(msg){ if(conn === c && c.open) handleData(msg); });
+    function lost(){
       if(conn !== c) return;
-      clearTimeout(connectTimer);
-      conn = null;
-      activeConnectId = null;
-      setState('ready');
-    });
-    c.on('error', function(){
-      if(conn !== c) return;
-      clearTimeout(connectTimer);
-      // Let the retry loop in attemptConnect handle this rather than
-      // surfacing a hard failure on the first hiccup.
-      if(activeConnectId && connectAttempt < MAX_CONNECT_ATTEMPTS){
-        conn = null;
-        attemptConnect(activeConnectId);
-      } else {
-        activeConnectId = null;
-        setState('error', 'Connection error — try again');
-      }
-    });
+      if(activeConnectId){ retryConnection('Connection interrupted'); return; }
+      stopAttempt();
+      setState('ready', 'Connection ended — tap Reconnect');
+    }
+    c.on('close', lost);
+    c.on('error', lost);
   }
+  setState('starting');
+  createPeer();
 
   // ---------- File sending ----------
-  dropzone.addEventListener('click', function(){ fileInput.click(); });
+  dropzone.addEventListener('click', function(){ if(conn && conn.open) fileInput.click(); });
   fileInput.addEventListener('change', function(){ handleFiles(fileInput.files); fileInput.value = ''; });
   ['dragover','dragenter'].forEach(function(evt){
     dropzone.addEventListener(evt, function(e){ e.preventDefault(); dropzone.classList.add('drag'); });
@@ -877,7 +968,7 @@
 
   function handleFiles(fileList){
     if(!conn || !conn.open){
-      setState('error', 'Connect to a device first');
+      transferStatus.textContent = 'Connect to a device first.';
       return;
     }
     Array.prototype.forEach.call(fileList, sendFile);
@@ -885,7 +976,7 @@
 
   function sendFile(file){
     if(!conn || !conn.open){
-      setState('error', 'Connect to a device first');
+      transferStatus.textContent = 'Connect to a device first.';
       return;
     }
 
@@ -911,7 +1002,7 @@
     var reader = new FileReader();
 
     reader.onload = function(e){
-      if(!activeConn.open){
+      if(conn !== activeConn || !activeConn.open){
         markError(id);
         return;
       }
@@ -919,7 +1010,7 @@
       var buf = e.target.result;
 
       function proceed(){
-        if(!activeConn.open){
+        if(conn !== activeConn || !activeConn.open){
           markError(id);
           return;
         }
@@ -945,7 +1036,7 @@
       var dc = activeConn.dataChannel;
       if(dc && dc.bufferedAmount > 4 * 1024 * 1024){
         var wait = setInterval(function(){
-          if(!activeConn.open){
+          if(conn !== activeConn || !activeConn.open){
             clearInterval(wait);
             markError(id);
           }else if(!dc || dc.bufferedAmount < 1 * 1024 * 1024){
@@ -962,7 +1053,7 @@
     reader.onabort = function(){ markError(id); };
 
     function readSlice(o){
-      if(!activeConn.open){
+      if(conn !== activeConn || !activeConn.open){
         markError(id);
         return;
       }
@@ -999,8 +1090,7 @@
       f2.chunks = [];
       delete receiving[msg.id];
     } else if(msg.type === 'text'){
-      receivedText = msg.value || '';
-      textReceived.textContent = receivedText.length ? receivedText : 'Nothing yet.';
+      textReceived.textContent = msg.value && msg.value.length ? msg.value : 'Nothing yet.';
     }
   }
 
@@ -1012,14 +1102,6 @@
         conn.send({ type: 'text', value: textInput.value });
       }
     }, 250);
-  });
-
-  copyTextBtn.addEventListener('click', function(){
-    if(!receivedText.length) return;
-    navigator.clipboard.writeText(receivedText).then(function(){
-      copyTextBtn.textContent = 'Copied';
-      setTimeout(function(){ copyTextBtn.textContent = 'Copy'; }, 1400);
-    });
   });
 
   // ---------- Transfer history UI ----------
@@ -1061,8 +1143,9 @@
   function markError(id){
     var item = document.getElementById('xfer-' + id);
     if(!item) return;
+    if(item.classList.contains('done')) return;
     item.classList.add('error');
-    item.querySelector('.xfer-foot').textContent = 'Failed';
+    item.querySelector('.xfer-foot').textContent = 'Interrupted — send again after reconnecting';
   }
 
   function escapeHtml(s){
@@ -1073,8 +1156,9 @@
 
   window.addEventListener('beforeunload', function(){
     try{
-      if(conn) conn.close();
-      if(peer) peer.destroy();
+      clearConnectTimers(); clearSignalTimer();
+      var oldPeer = peer; peer = null; closeCurrent();
+      if(oldPeer) oldPeer.destroy();
     }catch(e){}
   });
 })();
